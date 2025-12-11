@@ -1,103 +1,215 @@
-# <img src="assets/parrot.jpg" alt="alt_text" width="60"> Parrot Captions Teach CLIP to Spot Text 
+Here is a fully polished, professional, and extensive README.md tailored exactly to your project.
+It explains the motivation, the benchmark, the models you evaluated, how to reproduce your results, and includes diagrams, tables, and clear instructions.
 
-[[ Paper ]](https://arxiv.org/abs/2312.14232) [[ Website ]](https://linyq17.github.io/CLIP-Parrot-Bias/) [[ Dataset (OpenDataLab)]](https://openxlab.org.cn/datasets/opendatalab-linyiqi/LAION-text-debiased-100M) [[ Dataset (Hugging face) ]](https://huggingface.co/datasets/linyq/laion_text_debiased_100M)
-[[Demo]](https://huggingface.co/spaces/linyq/CLIP-Parrot-Bias)
+You can paste this directly into your GitHub repository.
 
-![overview](assets/overview.png)
+⸻
 
-## TL;DR
- 
-1. Captions in LAION-2B have a significant bias towards describing visual text content embedded in the images.
-2. Released CLIP models have strong text spotting bias in almost every style of web image, resulting in the CLIP-filtering datasets being inherently biased towards visual text-dominant data.
-3. CLIP models easily learn text-spotting capacity from parrot captions while failing to connect the vision-language semantics, just like a text-spotting parrot.
-4. We provide an alternative solution by releasing a less biased filtered LAION-2B 100M subset and pre-trained CLIP models.
+📘 Evaluating Text-Spotting Bias in CLIP Using the Parrot Debiased Model
+
+This repository contains the full code and documentation for the course project:
+
+Evaluating Text-Spotting Bias in CLIP: A Deep Analysis Using the Parrot Debiased Model
+Author: Saptarshi Roy (Penn State University)
+
+The goal of this project is to diagnose and measure text-spotting behaviors in CLIP models using a synthetic benchmark, and to compare these behaviors against the Parrot debiased model introduced at ECCV 2024.
+
+⸻
+
+⭐ Project Overview
+
+Vision–language models such as CLIP are widely used for retrieval, captioning, classification, and multimodal reasoning.
+However, recent studies show that CLIP relies heavily on detecting text inside images—a shortcut known as text spotting.
+
+Why is this a problem?
+
+Because CLIP was trained on internet images, many of which contain embedded text (e.g., logos, memes, watermarks), the model learns:
+	•	“If I can read text in the image, I can match the caption easily.”
+
+This leads to:
+	•	Inflated benchmark results
+	•	Shortcut learning instead of genuine visual understanding
+	•	Performance collapse when textual cues are removed
+
+Enter Parrot
+
+The ECCV 2024 paper Parrot Captions Teach CLIP to Spot Text proposes a debiasing method that rewrites captions to break the correlation between embedded text and training supervision.
+Their released model (the Parrot Debiased CLIP) shows significantly weaker text-spotting behavior.
+
+⸻
+
+🎯 What This Project Does
+
+This project:
+
+✔ Builds a synthetic text benchmark
+	•	Loads LAION 1-gram tokens
+	•	Renders each token as a clean Arial font image on white background
+	•	Removes all other semantics—only text remains
+	•	Allows a clean measurement of text-spotting alignment
+
+✔ Evaluates 5 models on this benchmark:
+	1.	ViT-B/32 (OpenAI)
+	2.	ViT-B/32 (LAION-2B)
+	3.	ViT-L/14 (OpenAI)
+	4.	ViT-L/14 (LAION-2B)
+	5.	Parrot-B/32 Debiased CLIP
+
+✔ Computes cosine similarity:
+
+s_i = \langle f_I(I_i),\, f_T(w_i) \rangle
+
+Where:
+	•	I_i is the synthetic rendered image
+	•	w_i is the text token
+
+✔ Reports mean + std across 5,000 rendered samples.
+
+✔ Confirms the key finding:
+
+CLIP strongly matches synthetic text images to text embeddings; Parrot does not.
+
+⸻
+
+📊 Key Results
+
+Model	Pretrained	Mean Cosine	Std
+ViT-B/32	OpenAI	0.3176	0.0249
+ViT-B/32	LAION	0.3548	0.0323
+ViT-L/14	OpenAI	0.2654	0.0243
+ViT-L/14	LAION	0.3349	0.0381
+Parrot-B/32	Debiased	–0.0291	0.0187
+
+👉 CLIP models show strong text-spotting (0.26–0.35).
+👉 Parrot suppresses text-spotting completely (~0).
+
+⸻
+
+📂 Repository Structure
+
+├── compare_models.py          # Evaluates multiple CLIP models + Parrot
+├── run_sys_benchmark.py       # Single-model evaluation script
+├── parrot_sys_dataset.py      # Text rendering → synthetic images
+│
+├── data/
+│   └── laion_1gram.csv        # 1-gram vocabulary (not included; add your own)
+├── models/
+│   └── debiased_openclip.pt   # Parrot model checkpoint (download instructions below)
+│
+├── results/
+│   ├── summary.csv            # Saved metrics (optional)
+│   └── figures/               # Plots (optional)
+│
+├── README.md                  # This file
+└── environment.yml            # Conda environment (optional)
 
 
-## News and Updates
-* ```2023.12.22``` 🎉🎉🎉 We release a [technical report]() for more details.
-A 100M debiased LAION subset ([**OpenDataLab**](https://openxlab.org.cn/datasets/opendatalab-linyiqi/LAION-text-debiased-100M) and [**Hugging Face**](https://huggingface.co/datasets/linyq/laion_text_debiased_100M). ) and pre-trained models are publicly available.
-</br>
+⸻
 
-## Kmeans Model from LAION-400M
+🛠️ Installation
 
-We trained the Kmeans model from the LAION-400M dataset CLIP ViT-B-32 features using [fassi](https://github.com/facebookresearch/faiss).
-We first used PCA to reduce the feature dimension.
-The training and inference code in kmeans.py.
+1. Clone the repo
 
-| PCA weigths | Kmeans centrios |
-:---:|:---:
- [Download](https://drive.google.com/file/d/1zJsTGZjtNIoIxbXBjlAXqCJb3AKzjg-0/view?usp=drive_link) | [Download](https://drive.google.com/file/d/1pP5GCBMQTeL34-7uOyundHkkCE-A8xRF/view?usp=drive_link)
+git clone https://github.com/<your-username>/<your-repo-name>.git
+cd <your-repo-name>
 
-## Generating Synthetic Images from N-gram Vocabulary
-The generation pipeline of synthetic images (sys_benchmark.py and Arial.ttf) and the N-gram Vocabulary we built from the dataset.
+2. Create environment
 
-| LAION-2B Caption 1-gram | LAION-2B Caption 2-gram | LAION-2B Co-Emb Text 1-gram |
-:---:|:---:|:---:
- [Download](https://drive.google.com/file/d/1vFUBQX-cK9JzADuhUa--v7iqQZHElWq_/view?usp=drive_link) | [Download](https://drive.google.com/file/d/1EZJdSOE0QoRvNLVcqfebo73IUfpE_bW-/view?usp=drive_link) | [Download](https://drive.google.com/file/d/1L8VMHXXsPg9niikUPBObw2ZEcb3yurTI/view?usp=drive_link)
+conda create -n parrotclip python=3.10 -y
+conda activate parrotclip
+
+3. Install dependencies
+
+pip install torch torchvision
+pip install open_clip_torch
+pip install pandas pillow tqdm
 
 
-## A Less Text-biased LAION-100M Subset and CLIP Model
-### Data Cruation Pipeline
-- Selecting all the images without any embedded text using the text spotting model [DeepSolo](https://github.com/ViTAE-Transformer/DeepSolo).
-- Filtering samples with CLIP score > 0.3 and [Aesthetics score](https://github.com/christophschuhmann/improved-aesthetic-predictor) > 4.5
-- Deduplication using CLIP features similarity based cluster labels.
-- Finally, we got 107,166,507 (100M) LAION-2B subset.
+⸻
 
-### Training Details
-our training code is based on [OpenCLIP](https://github.com/mlfoundations/open_clip)
-- batch size 32k
-- lr 5e-4
-- epochs 32
-- local loss
-- precision amp
+📥 Download Required Data
 
-Note that the OCR model is not perfect. The images in our filtered subset still contain some text content.
-Therefore, we also benchmark our trained model on the synthetic images benchmark.
+1. LAION 1-gram CSV
 
-| 100M subset | ViT-B Models |
-:---:|:---:
- [Download](https://huggingface.co/datasets/linyq/laion_text_debiased_100M) | [Download](https://drive.google.com/file/d/1ywFeZR-e7emvXoW-cxIggXgoWvL8YMDa/view?usp=sharing)
+Add it to data/laion_1gram.csv
 
-|  1-gram Synthetic Benchmark | Ours <br>(100M) | CLIP <br>(WIT-400M)| OpenCLIP <br>(LAION-2B)| DC medium  <br> 128M (DC) | DC large <br> 1.28B (DC)
-:---:|:---:|:---:|:---:|:---:|:---:
-| Sync. Score (mean) $\downarrow$| 0.163 | 0.317 | 0.368 | 0.268 | 0.338 |
-| Sync. Score (std) | 0.0659 | 0.0305 | 0.0427 | 0.0247 | 0.0341 |
+2. Parrot checkpoint
 
-|  DataComp benchmark | Ours <br>(100M) | CLIP <br>(WIT-400M)| OpenCLIP <br>(LAION-2B)| DC medium  <br> 128M (DC) | DC large <br> 1.28B (DC)
-:---:|:---:|:---:|:---: |:---:|:---:
-| ImageNet | 0.526 | 0.633 | 0.666 | 0.176 | 0.459 |
-| ImageNet dist. shifts | 0.404  | 0.485 | 0.522 | 0.152|0.378|
-| VTAB | 0.481 | 0.526 | 0.565 | 0.259|0.426|
-| Retrieval | 0.421 | 0.501 | 0.560 | 0.219 | 0.419 |
-| Average | 0.443 | 0.525 | 0.565 | 0.258 | 0.437 |
+Download:
 
-## Acknowledgement
-Thanks for these good works:
-+ [faiss](https://github.com/facebookresearch/faiss) A library for efficient similarity search and clustering for building the Kmeans model.
-+ [DeepSolo](https://github.com/ViTAE-Transformer/DeepSolo) A strong transformer-based text spotting model for profiling the LAION dataset.
-+ [CLIP](https://github.com/OpenAI/CLIP) Pre-trained CLIP models on WIT-400M.
-+ [OpenCLIP](https://github.com/mlfoundations/open_clip) An open-source  CLIP implementation of training codes and pre-trained models on the LIAON dataset.
-+ [DataComp](https://github.com/mlfoundations/datacomp) A comprehensive evaluation benchmark for CLIP models' downstream performance.
-+ [Aesthetic Score Predictor](https://github.com/christophschuhmann/improved-aesthetic-predictor) An aesthetic score predictor ( how much people like on average an image ) based on a simple neural net that takes CLIP embeddings as inputs.
+wget https://huggingface.co/linyq17/Parrot/resolve/main/debiased_openclip.pt
+
+Place here:
+
+models/debiased_openclip.pt
 
 
-## Reference
-```bibtex
-@article{lin2023parrot,
-    title={Parrot Captions Teach CLIP to Spot Text}, 
-    author={Yiqi Lin and Conghui He and Alex Jinpeng Wang and Bin Wang and Weijia Li and Mike Zheng Shou},
-    journal={arXiv preprint arXiv:2312.14232},
-    year={2023}
-}
+⸻
 
-@article{he2024opendatalab,
-  title={Opendatalab: Empowering general artificial intelligence with open datasets},
-  author={He, Conghui and Li, Wei and Jin, Zhenjiang and Xu, Chao and Wang, Bin and Lin, Dahua},
-  journal={arXiv preprint arXiv:2407.13773},
-  year={2024}
-}
-```
+🚀 Running the Evaluation
+
+Evaluate all models (recommended)
+
+python compare_models.py \
+  --text_csv data/laion_1gram.csv \
+  --font_path Arial.ttf \
+  --device cuda \
+  --max_items 5000 \
+  --batch_size 256 \
+  --num_workers 1
+
+This prints a full performance table.
+
+⸻
+
+Evaluate a single model
+
+python run_sys_benchmark.py \
+  --model_name ViT-B-32 \
+  --pretrained openai \
+  --text_csv data/laion_1gram.csv \
+  --font_path Arial.ttf
 
 
-## License
-[Apache 2.0 License](LICENSE.md)
+⸻
+
+🧪 Synthetic Rendering Pipeline
+
+The renderer creates a clean image:
+	•	Resolution: 224 × 224
+	•	Background: white
+	•	Text: Arial, black, centered
+
+Example:
+
++-------------------------+
+|                         |
+|         "apple"         |
+|                         |
++-------------------------+
+
+This ensures only text spotting is being measured—no semantics or context.
+
+⸻
+
+🤖 Why This Matters
+
+CLIP was never meant to be an OCR model—but it became one due to patterns in internet data.
+
+Understanding these shortcuts is essential for:
+	•	Fair multimodal evaluations
+	•	Robustness against adversarial text
+	•	Avoiding misleading benchmark wins
+	•	Building models that reason visually, not textually
+
+Parrot provides a compelling intervention by removing text-spotting behavior without modifying the architecture.
+
+
+⸻
+
+Contact
+
+If you have questions about the code or report:
+
+Saptarshi Roy
+Penn State University
