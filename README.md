@@ -1,10 +1,3 @@
-Here is a fully polished, professional, and extensive README.md tailored exactly to your project.
-It explains the motivation, the benchmark, the models you evaluated, how to reproduce your results, and includes diagrams, tables, and clear instructions.
-
-You can paste this directly into your GitHub repository.
-
-⸻
-
 📘 Evaluating Text-Spotting Bias in CLIP Using the Parrot Debiased Model
 
 This repository contains the full code and documentation for the course project:
